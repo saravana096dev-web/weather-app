@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const API_BASE = "http://localhost:8000";
+
+    // ── SearchBar ─────────────────────────────────────────────────────────────
+    function SearchBar({ onSearch, loading }) {
+      const [query, setQuery] = React.useState("");
+      const [suggestions, setSuggestions] = React.useState([]);
+      const debounceRef = React.useRef(null);
+
+      const fetchSuggestions = (val) => {
+        clearTimeout(debounceRef.current);
+        if (val.length < 2) { setSuggestions([]); return; }
+        debounceRef.current = setTimeout(async () => {
+          try {
+            const res = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(val)}`);
+            if (res.ok) setSuggestions(await res.json());
+          } catch { setSuggestions([]); }
+        }, 300);
+      };
+
+      const handleChange = (e) => {
+        setQuery(e.target.value);
+        fetchSuggestions(e.target.value);
+      };
+
+      const selectCity = (city) => {
+        const label = `${city.name}, ${city.country}`;
+        setQuery(label);
+        setSuggestions([]);
+        onSearch(label);
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (query.trim()) { setSuggestions([]); onSearch(query.trim()); }
+      };
+
+      return (
+        <div className="search-wrapper">
+          <form onSubmit={handleSubmit}>
+            <input
+              className="search-input"
+              type="text"
+              placeholder="Search city... e.g. London"
+              value={query}
+              onChange={handleChange}
+              autoComplete="off"
+            />
+            <button className="search-btn" type="submit" disabled={loading || !query.trim()}>
+              {loading ? "..." : "Search"}
+            </button>
+          </form>
+
+          {suggestions.length > 0 && (
+            <div className="suggestions">
+              {suggestions.map((c, i) => (
+                <div key={i} className="suggestion-item" onClick={() => selectCity(c)}>
+                  {c.name}<span>{c.region}, {c.country}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ── DetailItem ────────────────────────────────────────────────────────────
+    function DetailItem({ label, value, unit }) {
+      return (
+        <div className="detail-item">
+          <div className="detail-label">{label}</div>
+          <div className="detail-value">
+            {value} <span className="detail-unit">{unit}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // ── WeatherCard ───────────────────────────────────────────────────────────
+    function WeatherCard({ data }) {
+      const [unit, setUnit] = React.useState("C");
+      const isCelsius = unit === "C";
+
+      const temp       = isCelsius ? data.temp_c       : data.temp_f;
+      const feelsLike  = isCelsius ? data.feels_like_c : data.feels_like_f;
+      const windSpeed  = isCelsius ? data.wind_kph     : data.wind_mph;
+      const windUnit   = isCelsius ? "km/h"            : "mph";
+      const tempUnit   = isCelsius ? "°C"              : "°F";
+
+      return (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <div className="city-name">{data.city}</div>
+              <div className="city-sub">{data.region}, {data.country}</div>
+              <div className="local-time">{data.local_time}</div>
+            </div>
+            <div className="temp-block">
+              <div className="temp-main">{temp}{tempUnit}</div>
+              <div className="temp-feels">Feels like {feelsLike}{tempUnit}</div>
+            </div>
+          </div>
+
+          <div className="condition-row">
+            <img src={data.condition.icon} alt={data.condition.text} />
+            <div className="condition-text">{data.condition.text}</div>
+          </div>
+
+          <div className="details-grid">
+            <DetailItem label="Humidity"    value={data.humidity}      unit="%" />
+            <DetailItem label="Wind"        value={windSpeed}          unit={windUnit} />
+            <DetailItem label="Direction"   value={data.wind_dir}      unit="" />
+            <DetailItem label="Visibility"  value={data.visibility_km} unit="km" />
+            <DetailItem label="UV Index"    value={data.uv_index}      unit="" />
+            <DetailItem label="Precip"      value={data.precip_mm}     unit="mm" />
+          </div>
+
+          <div className="unit-toggle">
+            <button className={`unit-btn ${unit === "C" ? "active" : ""}`} onClick={() => setUnit("C")}>°C Celsius</button>
+            <button className={`unit-btn ${unit === "F" ? "active" : ""}`} onClick={() => setUnit("F")}>°F Fahrenheit</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ── App ───────────────────────────────────────────────────────────────────
+    function App() {
+      const [weather, setWeather]   = React.useState(null);
+      const [loading, setLoading]   = React.useState(false);
+      const [error,   setError]     = React.useState(null);
+
+      const fetchWeather = async (city) => {
+        setLoading(true);
+        setError(null);
+        setWeather(null);
+        try {
+          const res = await fetch(`${API_BASE}/api/weather/${encodeURIComponent(city)}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Failed to fetch weather");
+          setWeather(data);
+        } catch (e) {
+          setError(e.message);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <>
+          <h1>Weather App</h1>
+          <SearchBar onSearch={fetchWeather} loading={loading} />
+
+          {loading && (
+            <div className="state-box">
+              <div className="icon">⏳</div>
+              <p>Fetching weather data...</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="state-box error-box">
+              <div className="icon">⚠</div>
+              <p>{error}</p>
+            </div>
+          )}
+
+          {weather && !loading && <WeatherCard data={weather} />}
+
+          {!weather && !loading && !error && (
+            <div className="state-box">
+              <div className="icon">🌤</div>
+              <p>Search for a city to see the current weather</p>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

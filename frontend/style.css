@@ -1,0 +1,181 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 32px;
+  letter-spacing: 1px;
+  color: #e0e7ff;
+}
+
+/* ── Search ────────────────────────────────────────────────── */
+
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  outline: none;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+
+.search-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+.search-input:focus         { background: rgba(255, 255, 255, 0.18); }
+
+.search-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 8px 20px;
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.search-btn:hover    { background: #4338ca; }
+.search-btn:disabled { background: #6b7280; cursor: not-allowed; }
+
+/* ── Suggestions Dropdown ──────────────────────────────────── */
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 10;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.suggestion-item {
+  padding: 12px 20px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 0.15s;
+}
+
+.suggestion-item:last-child { border-bottom: none; }
+.suggestion-item:hover      { background: rgba(79, 70, 229, 0.3); }
+.suggestion-item span       { font-size: 0.8rem; color: #94a3b8; margin-left: 8px; }
+
+/* ── Weather Card ──────────────────────────────────────────── */
+
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 28px 28px 20px;
+  background: rgba(79, 70, 229, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.city-name  { font-size: 1.6rem; font-weight: 700; }
+.city-sub   { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+.local-time { font-size: 0.8rem;  color: #94a3b8; margin-top: 8px; }
+
+.temp-block { text-align: right; }
+.temp-main  { font-size: 3.5rem; font-weight: 300; line-height: 1; }
+.temp-feels { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+
+.condition-row {
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.condition-row img { width: 48px; height: 48px; }
+.condition-text    { font-size: 1.1rem; font-weight: 500; }
+
+/* ── Details Grid ──────────────────────────────────────────── */
+
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.detail-item  { padding: 18px 24px; background: rgba(15, 20, 40, 0.4); }
+.detail-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+.detail-value { font-size: 1.2rem; font-weight: 600; margin-top: 4px; }
+.detail-unit  { font-size: 0.75rem; color: #94a3b8; }
+
+/* ── Unit Toggle ───────────────────────────────────────────── */
+
+.unit-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.unit-btn {
+  padding: 6px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.unit-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+
+/* ── State Boxes ───────────────────────────────────────────── */
+
+.state-box {
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  padding: 40px 20px;
+  color: #64748b;
+}
+
+.state-box .icon { font-size: 3rem; margin-bottom: 12px; }
+.state-box p     { font-size: 1rem; }
+
+.error-box      { color: #f87171; }
+.error-box .icon { font-size: 2rem; }
